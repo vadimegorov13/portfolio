@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { MetaTags } from 'svelte-meta-tags';
-  import { reveal } from '$lib/actions/reveal';
   import { featuredProjects } from '$lib/data/projects';
   import Badge from '$components/common/Badge.svelte';
   import LinkBlock from '$components/common/LinkBlock.svelte';
@@ -102,7 +101,6 @@
       </div>
     </div>
 
-    <!-- no scroll reveal: the blueprint intro brings this in -->
     <div class="mx-auto w-full max-w-sm pr-4 lg:max-w-none">
       <Portrait />
     </div>
@@ -111,18 +109,12 @@
 
 <PageSection line={false} id="about" title="A bit about me">
   <div class="grid gap-8 md:grid-cols-2 md:gap-10">
-    <p
-      use:reveal={{ type: 'up' }}
-      class="text-[1.3rem] leading-snug text-balance text-ink-1"
-    >
+    <p class="text-[1.3rem] leading-snug text-balance text-ink-1">
       I'm a software engineer currently pursuing an M.S. in Artificial
       Intelligence, Data Science, and Engineering at the University of Alaska
       Anchorage.
     </p>
-    <p
-      use:reveal={{ type: 'up', delay: 60 }}
-      class="text-[1.08rem] leading-relaxed text-ink-2"
-    >
+    <p class="text-[1.08rem] leading-relaxed text-ink-2">
       My work spans product development, business systems, and machine learning,
       with a focus on building software that is practical, reliable, and well
       designed.
@@ -182,9 +174,7 @@
   title="Let's talk."
   sub="Email is the easiest way to reach me, and you can also find me on GitHub and LinkedIn."
 >
-  <div use:reveal={{ type: 'scale' }}>
-    <ContactPad />
-  </div>
+  <ContactPad />
 </PageSection>
 
 <style>

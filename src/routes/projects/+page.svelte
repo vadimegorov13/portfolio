@@ -1,6 +1,5 @@
 <script lang="ts">
   import { MetaTags } from 'svelte-meta-tags';
-  import { reveal } from '$lib/actions/reveal';
   import { vibrate } from '$lib/actions/vibrate';
   import Badge from '$components/common/Badge.svelte';
   import LinkBlock from '$components/common/LinkBlock.svelte';
@@ -45,7 +44,7 @@
       <div
         class="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12"
       >
-        <div use:reveal={{ type: 'up' }} class="flex flex-col gap-4">
+        <div class="flex flex-col gap-4">
           <p
             class="flex items-center gap-2.5 font-mono text-[12.5px] tracking-[0.06em] text-(--c) uppercase"
           >
@@ -75,11 +74,7 @@
         </div>
 
         <!-- the picture hums and shakes on hover, like the old cards -->
-        <div
-          use:reveal={{ type: 'up', delay: 80 }}
-          class="visual relative mr-3 mb-3"
-          use:vibrate
-        >
+        <div class="visual relative mr-3 mb-3" use:vibrate>
           <span class="absolute inset-[12px_-12px_-12px_12px] bg-(--c)"></span>
           <div
             class="relative grid aspect-[16/10] place-items-center overflow-hidden border border-line bg-surface"
@@ -118,7 +113,6 @@
 
       {#if p.sections?.length}
         <div
-          use:reveal={{ type: 'up' }}
           class="grid grid-cols-1 gap-8 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]"
         >
           {#each p.sections as block (block.title)}

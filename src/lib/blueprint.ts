@@ -447,7 +447,7 @@ export async function runBlueprint() {
   const swept: HTMLElement[] = [];
   const restorePiece = (el: HTMLElement, at: number) => {
     const from = getComputedStyle(el).filter;
-    // hidden ones are still waiting for their scroll reveal and would flash
+    // faded-out pieces would flash at full strength, so they skip the glitch
     const visible = getComputedStyle(el).opacity === '1';
     // while the wave is still spreading, let it uncover the piece bit by bit
     // (app.css [data-bp-sweep]); after it's done, just show it
@@ -460,7 +460,7 @@ export async function runBlueprint() {
     }
     el.removeAttribute('data-bp');
     blip(at);
-    // Web Animations so we don't fight the reveal transitions in app.css
+    // Web Animations, so the CSS transitions on the piece stay untouched
     if (visible && Math.random() < 0.7) glitchIn(el, from);
     else
       el.animate([{ filter: from }, { filter: 'none' }], {

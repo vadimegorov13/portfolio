@@ -1,6 +1,5 @@
 <script lang="ts">
   import { MetaTags } from 'svelte-meta-tags';
-  import { reveal } from '$lib/actions/reveal';
   import { vibrate } from '$lib/actions/vibrate';
   import LinkBlock from '$components/common/LinkBlock.svelte';
   import PageSection from '$components/common/PageSection.svelte';
@@ -46,7 +45,6 @@
 
     <div class="grid gap-8 md:grid-cols-2 md:gap-10">
       <p
-        use:reveal={{ type: 'up' }}
         class="text-[1.12rem] leading-relaxed text-ink-2 first-line:text-ink-1"
       >
         I spent my first job building a dealership platform where one wrong
@@ -54,10 +52,7 @@
         about structure early, and to keep things boring where they should be
         boring.
       </p>
-      <p
-        use:reveal={{ type: 'up', delay: 60 }}
-        class="text-[1.12rem] leading-relaxed text-ink-2"
-      >
+      <p class="text-[1.12rem] leading-relaxed text-ink-2">
         These days I'm doing a master's in AI and pointing that same mindset at
         machine learning, from brain signals to human activity. I also build
         small products on the side, mostly because I want to use them.
@@ -76,12 +71,11 @@
   sub="Products, research, and tools, from a focus timer for working with friends to an EEG study on how students learn."
 >
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    {#each picks as p, i (p.slug)}
+    {#each picks as p (p.slug)}
       <a
         href="/projects#{p.slug}"
         class="pick"
         style="--c: {projectColor(p)}"
-        use:reveal={{ type: 'up', delay: i * 60 }}
         use:vibrate={{ target: '.pick' }}
       >
         <img src="/{p.img}" alt={p.title} loading="lazy" />
@@ -105,7 +99,6 @@
   <div class="grid gap-5 md:grid-cols-2">
     {#each education as ed, i (ed.degree)}
       <div
-        use:reveal={{ type: 'up', delay: i * 60 }}
         class="flex items-center gap-5 border border-line border-t-4 bg-surface p-7"
         style="border-top-color: {i === 0 ? ACCENT.pink : ACCENT.green}"
       >

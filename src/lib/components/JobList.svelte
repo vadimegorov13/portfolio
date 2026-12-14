@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { reveal } from '$lib/actions/reveal';
   import { experience } from '$lib/data/experience';
   import { projects } from '$lib/data/projects';
   import { duration, jobColor, orgInitials } from '$lib/portrait';
@@ -23,7 +22,6 @@
 <ol class="flex flex-col gap-12 md:gap-14">
   {#each experience.slice(0, limit) as job, i (job.role + job.dates)}
     <li
-      use:reveal={{ type: 'up', delay: i * 40 }}
       class="grid grid-cols-1 gap-4 md:grid-cols-[84px_minmax(0,1fr)] md:gap-7"
       style="--c: {jobColor(i)}"
     >

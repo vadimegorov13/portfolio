@@ -4,7 +4,6 @@
   import { projectLinks } from '$lib/data/projects';
   import { sfx } from '$lib/sound.svelte';
   import { roll } from '$lib/actions/roll';
-  import { typeOn } from '$lib/actions/typeOn';
   import { projectColor } from '$lib/portrait';
   import LinkBlock from '$components/common/LinkBlock.svelte';
   import {
@@ -391,12 +390,11 @@
                 ? `Featured ${pad(pickNo + 1)} / ${pad(picks.length)}`
                 : 'Project'} · {shown.type}
             </p>
-            <!-- typeOn types the title in and sets its aria-label -->
-            <!-- svelte-ignore a11y_missing_content -->
             <h3
               class="font-display text-2xl leading-none font-extrabold tracking-[-0.03em] md:text-[2.6rem]"
-              use:typeOn={shown.title}
-            ></h3>
+            >
+              {shown.title}
+            </h3>
             <p
               class="line-clamp-3 text-sm text-ink-2 md:line-clamp-none md:text-base"
             >

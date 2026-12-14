@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { stackGroups } from '$lib/data/stack';
   import { say } from '$lib/sound.svelte';
-  import { reveal } from '$lib/actions/reveal';
 
   // how the robot voice should say names it would otherwise spell or mangle
   const PRONOUNCE: Record<string, string> = {
@@ -75,12 +74,9 @@
       >
         {group.title}
       </h3>
-      <div
-        use:reveal={{ type: 'stagger' }}
-        class="reveal-stagger grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2.5"
-      >
-        {#each group.items as item, i (item.name)}
-          <div class="stagger-item" style={`--stagger-delay: ${i * 40}ms`}>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2.5">
+        {#each group.items as item (item.name)}
+          <div>
             <div
               class="tile"
               role="img"

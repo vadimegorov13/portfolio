@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { reveal } from '$lib/actions/reveal';
 
   // A page section in the "Portrait" style: a small #tag, a big display
   // heading, an optional line under it, then the content.
@@ -30,7 +29,7 @@
   <div
     class="mx-auto flex max-w-[1100px] flex-col gap-10 px-5 py-20 sm:px-8 md:py-24 lg:px-10"
   >
-    <header use:reveal={{ type: 'up' }} class="flex flex-col gap-2.5">
+    <header class="flex flex-col gap-2.5">
       <span class="section-label"><span class="text-primary">#</span>{tag}</span
       >
       <h2
