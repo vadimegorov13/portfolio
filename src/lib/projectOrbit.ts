@@ -140,6 +140,8 @@ function finalLayout(g: Geo, picks: number, kn: number) {
     rows = Math.ceil(kn / cols);
     if (rows * CARD_H * gs + (rows - 1) * gap <= availH) break;
   }
+  // same number of rows, spread evenly (3 + 3, not 5 + 1)
+  cols = Math.ceil(kn / rows) || 1;
   const gh = kn ? rows * CARD_H * gs + (rows - 1) * gap : 0;
   const total = fh + (picks && kn ? between : 0) + gh;
   const top = -total / 2;

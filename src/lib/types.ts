@@ -36,7 +36,8 @@ export type Project = {
   stack: string[];
   img?: string;
   live?: string;
-  github?: string;
+  /** one repo, or several named ones, e.g. [{ name: 'web', href: '…' }] */
+  github?: string | { name: string; href: string }[];
   read?: string;
   /** link to a dataset paper or page */
   dataset?: string;

@@ -20,6 +20,7 @@ const TYPE_COLOR: Record<string, string> = {
   Tool: ACCENT.green,
   Analytics: ACCENT.blue,
   Research: ACCENT.violet,
+  'Machine Learning': ACCENT.violet,
   'M.S. Thesis': ACCENT.violet,
 };
 export const projectColor = (p: Project) => TYPE_COLOR[p.type] ?? ACCENT.blue;

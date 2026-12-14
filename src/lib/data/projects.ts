@@ -30,6 +30,62 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    slug: 'northern-lights',
+    title: 'Northern Lights',
+    type: 'Machine Learning',
+    category: 'Open Source / Machine Learning / UAA ES A603',
+    date: 'Dec. 2026',
+    year: 2026,
+    summary:
+      'The chance of seeing the aurora over Alaska and Canada in the next few hours, from a neural network trained on 15 years of all-sky camera images and the live solar wind.',
+    description:
+      'A website that estimates the chance of seeing the northern lights over Alaska and Canada for this hour and the next two. Pick a place, and a neural network trained on 15 years of all-sky camera images reads the live solar wind and Kp, then the forecast is lowered for daylight and clouds. My final project for ES A603, Fundamentals of Data Science and Engineering, at UAA.',
+    sections: [
+      {
+        title: 'The question',
+        body: 'Most aurora forecasts give one number for the whole planet, the Kp index. What people in Alaska actually want to know is simpler: will there be aurora over me tonight? Fifteen years of all-sky camera pictures from Alaska and Canada, matched with the solar wind for every hour, make that question answerable.',
+      },
+      {
+        title: 'The model',
+        body: 'A published classifier (Johnson et al., 2024) labeled 612,802 camera-hours of THEMIS all-sky images from 2008 to 2022, which I joined with NASA’s hourly solar wind. A feed-forward Keras network learns from the 15 cameras in Alaska and Canada, with 19 inputs: solar wind, Kp, magnetic latitude, time of night and season. On 2019–2022, years it never saw, it scores a ROC-AUC of 0.929, against 0.680 for Kp alone, the number most aurora apps use.',
+      },
+      {
+        title: 'The website',
+        body: 'A SvelteKit site with a globe that shows real day and night, the area the model covers, and the cameras it learned from. The model runs as a Flask API on Vercel, in plain NumPy without TensorFlow. Each forecast hour says whether daylight, twilight or clouds are in the way, and a history view replays the camera record hour by hour, with the cameras’ own pictures.',
+      },
+    ],
+    metrics: [
+      { value: '0.929', label: 'ROC-AUC on unseen years' },
+      { value: '612,802', label: 'camera-hours of sky' },
+      { value: '15', label: 'all-sky cameras' },
+      { value: '1–3 h', label: 'forecast window' },
+    ],
+    stack: [
+      'Python',
+      'TensorFlow/Keras',
+      'scikit-learn',
+      'pandas',
+      'Flask',
+      'SvelteKit',
+      'TypeScript',
+      'Vercel',
+    ],
+    img: 'northern-lights.png',
+    live: 'https://northernlights.vadegor.com',
+    github: [
+      {
+        name: 'web',
+        href: 'https://github.com/vadimegorov13/northernlights-web',
+      },
+      {
+        name: 'model',
+        href: 'https://github.com/vadimegorov13/northernlights-model',
+      },
+    ],
+    featured: true,
+    spotlight: 2,
+  },
+  {
     slug: 'ar-sandbox-kit',
     title: 'AR Sandbox Kit',
     type: 'Tooling',
@@ -132,7 +188,6 @@ export const projects: Project[] = [
     stack: ['Google Apps Script', 'JavaScript', 'HTML/CSS', 'Google Drive API'],
     img: 'certificate-generator.png',
     featured: true,
-    spotlight: 2,
   },
   {
     slug: 'product-telemetry',
@@ -298,7 +353,12 @@ export const orderedProjects = [...projects].sort(
 export const projectLinks = (p: Project) =>
   [
     p.live && { label: 'Live', href: p.live },
-    p.github && { label: 'GitHub', href: p.github },
+    ...(typeof p.github === 'string'
+      ? [p.github && { label: 'GitHub', href: p.github }]
+      : (p.github ?? []).map((r) => ({
+          label: `GitHub · ${r.name}`,
+          href: r.href,
+        }))),
     p.read && { label: 'Read', href: p.read },
     p.dataset && { label: 'Dataset', href: p.dataset },
   ].filter((l): l is { label: string; href: string } => Boolean(l));
