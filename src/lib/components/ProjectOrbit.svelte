@@ -372,62 +372,69 @@
       {#if shown}
         {@const pickNo = pickOf(shown.slug)}
         <div
-          class="spot-panel absolute z-[7000] flex flex-col gap-3 overflow-y-auto md:gap-4"
-          style="left: {panel.left}px; top: {panel.top}px; width: {panel.width}px; max-height: {panel.maxHeight}px; opacity: {shownAmt}; transform: translateY(calc({panel.center
+          class="spot-panel absolute z-[7000]"
+          style="left: {panel.left}px; top: {panel.top}px; width: {panel.width}px; opacity: {shownAmt}; transform: translateY(calc({panel.center
             ? '-50%'
             : '0px'} + {(1 - shownAmt) * 20}px)); pointer-events: {shownAmt >
           0.5
             ? 'auto'
             : 'none'}"
         >
-          <p class="font-mono text-xs tracking-widest text-ink-2 uppercase">
-            {pickNo >= 0
-              ? `Featured ${pad(pickNo + 1)} / ${pad(picks.length)}`
-              : 'Project'} · {shown.type}
-          </p>
-          <!-- typeOn types the title in and sets its aria-label -->
-          <!-- svelte-ignore a11y_missing_content -->
-          <h3
-            class="font-display text-2xl leading-none font-extrabold tracking-[-0.03em] md:text-[2.6rem]"
-            use:typeOn={shown.title}
-          ></h3>
-          <p
-            class="line-clamp-3 text-sm text-ink-2 md:line-clamp-none md:text-base"
+          <!-- covers the dimmed cards under the text so it stays readable -->
+          <span class="spot-scrim" aria-hidden="true"></span>
+          <div
+            class="relative flex flex-col gap-3 overflow-y-auto md:gap-4"
+            style="max-height: {panel.maxHeight}px"
           >
-            {shown.summary}
-          </p>
-          {#if shown.stack.length}
-            <!-- no room for the stack on phones -->
-            <div class="hidden flex-wrap gap-1.5 md:flex">
-              {#each shown.stack as tech (tech)}
-                <span class="chip">{tech}</span>
+            <p class="font-mono text-xs tracking-widest text-ink-2 uppercase">
+              {pickNo >= 0
+                ? `Featured ${pad(pickNo + 1)} / ${pad(picks.length)}`
+                : 'Project'} · {shown.type}
+            </p>
+            <!-- typeOn types the title in and sets its aria-label -->
+            <!-- svelte-ignore a11y_missing_content -->
+            <h3
+              class="font-display text-2xl leading-none font-extrabold tracking-[-0.03em] md:text-[2.6rem]"
+              use:typeOn={shown.title}
+            ></h3>
+            <p
+              class="line-clamp-3 text-sm text-ink-2 md:line-clamp-none md:text-base"
+            >
+              {shown.summary}
+            </p>
+            {#if shown.stack.length}
+              <!-- no room for the stack on phones -->
+              <div class="hidden flex-wrap gap-1.5 md:flex">
+                {#each shown.stack as tech (tech)}
+                  <span class="chip">{tech}</span>
+                {/each}
+              </div>
+            {/if}
+            <div class="flex flex-wrap items-center gap-2">
+              <LinkBlock
+                href={`/projects#${shown.slug}`}
+                label="Read more"
+                icon="carbon:arrow-right"
+                size="sm"
+                isPrimaryBorder
+              />
+              {#each projectLinks(shown) as link (link.href)}
+                <LinkBlock
+                  href={link.href}
+                  label={link.label}
+                  size="sm"
+                  isExternal
+                />
               {/each}
             </div>
-          {/if}
-          <div class="flex flex-wrap items-center gap-2">
-            <LinkBlock
-              href={`/projects#${shown.slug}`}
-              label="Read more"
-              icon="carbon:arrow-right"
-              size="sm"
-              isPrimaryBorder
-            />
-            {#each projectLinks(shown) as link (link.href)}
-              <LinkBlock
-                href={link.href}
-                label={link.label}
-                size="sm"
-                isExternal
-              />
-            {/each}
+            {#if openOn}
+              <button
+                type="button"
+                class="cursor-pointer self-start font-mono text-xs text-ink-3 hover:text-primary"
+                onclick={closeCard}>✕ close</button
+              >
+            {/if}
           </div>
-          {#if openOn}
-            <button
-              type="button"
-              class="cursor-pointer self-start font-mono text-xs text-ink-3 hover:text-primary"
-              onclick={closeCard}>✕ close</button
-            >
-          {/if}
         </div>
       {/if}
     </div>
@@ -471,6 +478,31 @@
   }
   .orbit-card:focus-visible .face {
     border-color: var(--color-primary);
+  }
+  /* page color with soft edges behind the spotlight text, so the dimmed
+     cards under it don't show through. On phones the text is full width
+     right under the card, so only the top and bottom fade, starting below
+     the card */
+  .spot-scrim {
+    position: absolute;
+    inset: -8px -16px -32px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-background) 16px,
+      var(--color-background) calc(100% - 32px),
+      transparent
+    );
+    opacity: 0.94;
+  }
+  @media (min-width: 768px) {
+    .spot-scrim {
+      inset: -32px -40px;
+      background: var(--color-background);
+      filter: blur(20px);
+    }
   }
   .wip {
     border-style: dashed;
