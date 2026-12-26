@@ -30,6 +30,42 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    slug: 'characoach',
+    title: 'CharaCoach',
+    type: 'Product',
+    category: 'Product / Web App',
+    date: 'Dec. 2026',
+    year: 2026,
+    summary:
+      'A typing trainer for the CharaChorder, a keyboard made of small sticks. 3D hands show which finger moves, which way, and how fast.',
+    description:
+      'An unofficial typing trainer for the CharaChorder 1 and 2, keyboards you type on by pushing small sticks, several at once for a whole word. I got one and found it hard to learn, so I built the trainer I wanted: the keyboard on screen, hands resting on it, and an arrow for every push.',
+    sections: [
+      {
+        title: 'The problem',
+        body: 'Nothing on a CharaChorder is where a normal keyboard has it, and each stick types a different letter in each direction. Looking down to check breaks the flow, and a printed layout doesn’t show which finger to move or how quickly.',
+      },
+      {
+        title: 'The solution',
+        body: 'The next push lights up on a 2D or 3D model of the keyboard, with an arrow and the finger that does it, at a speed you choose. It starts with a few letters and builds up to words, chords, sentences and code, and every word waits until it’s typed right.',
+      },
+      {
+        title: 'Details',
+        body: 'Practice covers 10 languages and 17 programming languages, or your own text and files. Speed tests feed a stats page with a skill hexagon, a heatmap of the sticks, and the keys, pairs and chords that slow you down. No account: progress stays in the browser.',
+      },
+    ],
+    metrics: [
+      { value: '2D + 3D', label: 'keyboard and hands' },
+      { value: '10', label: 'languages' },
+      { value: '17', label: 'programming languages' },
+      { value: '0', label: 'accounts needed' },
+    ],
+    stack: ['TypeScript', 'SvelteKit', 'three.js', 'Tailwind', 'Vercel'],
+    img: 'characoach.png',
+    live: 'https://characoach.com',
+    featured: true,
+  },
+  {
     slug: 'northern-lights',
     title: 'Northern Lights',
     type: 'Machine Learning',
