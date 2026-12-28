@@ -1,6 +1,4 @@
-export const EMAIL = 'vadegor00@gmail.com';
-
-// callers use the wobble action, which already plays the click sound
+/** copies text; returns false when the browser won't allow it */
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);

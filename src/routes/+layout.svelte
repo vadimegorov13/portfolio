@@ -1,51 +1,70 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { afterNavigate, onNavigate } from '$app/navigation';
-  import { pageFlash } from '$lib/pageFlash';
-  import Footer from '$components/Layout/Footer.svelte';
-  import Sidebar from '$components/Layout/Sidebar.svelte';
-  import SoundToggle from '$components/SoundToggle.svelte';
-  import { initializeIconify } from '$lib/iconify';
-  import { initSound } from '$lib/sound.svelte';
-  import { runBlueprint } from '$lib/blueprint';
+  import { onNavigate, afterNavigate } from '$app/navigation';
   import { injectAnalytics } from '@vercel/analytics/sveltekit';
+  import Footer from '$components/Footer.svelte';
+  import Nav from '$components/Nav.svelte';
+  import { motionOk } from '$lib/reveal';
   import '../app.css';
 
   let { children } = $props();
-  initializeIconify();
   injectAnalytics();
 
-  onMount(() => {
-    initSound();
-    void runBlueprint();
-  });
+  const root = () => document.documentElement;
 
-  // flash the new page in blueprint blue when moving between pages (not on
-  // the first load, not for #hash jumps within a page)
-  let main: HTMLElement | undefined = $state();
-  const pageChange = (from?: URL | null, to?: URL | null) =>
-    !!from && !!to && from.pathname !== to.pathname;
-
-  // html has scroll-behavior: smooth for #section links; a new page should
-  // start at the top right away, not scroll up from where the last one was
+  // A new page starts where it should right away (html scrolls smoothly, which
+  // is only for #section links), with a quick crossfade.
   onNavigate((nav) => {
-    if (pageChange(nav.from?.url, nav.to?.url))
-      document.documentElement.style.scrollBehavior = 'auto';
+    if (!nav.to || nav.from?.url.pathname === nav.to.url.pathname) return;
+    root().style.scrollBehavior = 'auto';
+    if (!document.startViewTransition || !motionOk()) return;
+    return new Promise((ready) => {
+      const transition = document.startViewTransition(async () => {
+        ready();
+        await nav.complete;
+      });
+      // a second click can skip the crossfade; the page still changes
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {});
+    });
   });
-  afterNavigate((nav) => {
-    requestAnimationFrame(
-      () => (document.documentElement.style.scrollBehavior = '')
-    );
-    if (!main || nav.type === 'enter') return;
-    if (pageChange(nav.from?.url, nav.to?.url)) pageFlash(main);
+  afterNavigate(() => {
+    requestAnimationFrame(() => (root().style.scrollBehavior = ''));
   });
+
+  // app.html reads this after a reload, to skip the opening animation when the
+  // visitor was already further down the page
+  function rememberScroll() {
+    try {
+      sessionStorage.setItem('scroll-y', String(Math.round(scrollY)));
+    } catch {
+      // storage can be blocked
+    }
+  }
 </script>
 
-<div class="min-h-screen">
-  <Sidebar />
-  <main bind:this={main} class="lg:ml-56">
-    {@render children?.()}
-    <Footer />
-  </main>
-  <SoundToggle />
-</div>
+<svelte:window onpagehide={rememberScroll} />
+
+<a class="skip pill" href="#main">Skip to content</a>
+<Nav />
+<main id="main" tabindex="-1">
+  {@render children?.()}
+</main>
+<Footer />
+
+<style>
+  main {
+    outline: none;
+  }
+
+  .skip {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 40;
+    translate: 0 -80px;
+  }
+
+  .skip:focus-visible {
+    translate: none;
+  }
+</style>

@@ -1,148 +1,310 @@
 <script lang="ts">
-  import { MetaTags } from 'svelte-meta-tags';
-  import { vibrate } from '$lib/actions/vibrate';
-  import Badge from '$components/common/Badge.svelte';
-  import LinkBlock from '$components/common/LinkBlock.svelte';
-  import { orderedProjects, projectLinks } from '$lib/data/projects';
-  import { projectColor } from '$lib/portrait';
+  import { afterNavigate } from '$app/navigation';
+  import Meta from '$components/Meta.svelte';
+  import { SvelteSet } from 'svelte/reactivity';
+  import Contact from '$components/Contact.svelte';
+  import ProjectLinks from '$components/ProjectLinks.svelte';
+  import { orderedProjects } from '$lib/data/projects';
+  import { reveal, returnTo } from '$lib/reveal';
+
+  const open = new SvelteSet<string>();
+  const folds: Record<string, HTMLElement> = $state({});
+
+  // /projects#characoach arrives with that project already open
+  afterNavigate(() => {
+    const slug = decodeURIComponent(location.hash.slice(1));
+    if (orderedProjects.some((p) => p.slug === slug)) open.add(slug);
+  });
+
+  const openers: Record<string, HTMLElement> = $state({});
+
+  function toggle(slug: string) {
+    if (open.delete(slug)) return;
+    open.add(slug);
+    void reveal(folds[slug], openers[slug]);
+  }
 </script>
 
-<MetaTags
-  title="Projects"
-  description="List of the projects built by Vadim Egorov"
+<Meta
+  title="Projects | Vadim Egorov"
+  description="Products, machine learning, research and tools built by Vadim Egorov."
 />
 
-<header class="border-b border-line">
-  <div
-    class="mx-auto flex max-w-[1100px] flex-col gap-4 px-5 pt-20 pb-14 sm:px-8 md:pt-24 lg:px-10"
-  >
-    <p class="section-label"><span class="text-primary">/</span>projects</p>
-    <h1
-      class="font-display text-[3.2rem] leading-[0.95] font-extrabold tracking-[-0.045em] md:text-[5.6rem]"
-    >
-      Things I've built
-    </h1>
-    <p class="max-w-[52ch] text-xl text-ink-2">
-      Product development, machine learning, research, and web development. Some
-      are polished applications, others are experiments, studies, and technical
-      exploration.
-    </p>
-  </div>
-</header>
+<div class="page">
+  <h1>Projects</h1>
 
-<!-- every project as a case study -->
-<div class="mx-auto flex max-w-[1100px] flex-col px-5 sm:px-8 lg:px-10">
   {#each orderedProjects as p, i (p.slug)}
-    {@const wip = p.status === 'wip'}
-    <article
-      id={p.slug}
-      class="flex scroll-mt-16 flex-col gap-8 py-16 md:py-20 lg:scroll-mt-0 {i
-        ? 'border-t border-line'
-        : ''}"
-      style="--c: {projectColor(p)}"
-    >
-      <div
-        class="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12"
-      >
-        <div class="flex flex-col gap-4">
-          <p
-            class="flex items-center gap-2.5 font-mono text-[12.5px] tracking-[0.06em] text-(--c) uppercase"
-          >
-            <span class="size-2.5 bg-(--c)"></span>
-            {p.type} · {p.date}{wip ? ' · in progress' : ''}
+    {@const isOpen = open.has(p.slug)}
+    <article id={p.slug}>
+      <div class="top" class:plain={!p.img}>
+        {#if p.img}
+          <img
+            src="/projects/{p.img}"
+            alt={p.imgAlt ?? `Screenshot of ${p.shortTitle ?? p.title}`}
+            loading={i < 2 ? 'eager' : 'lazy'}
+            style:object-position={p.imgPosition}
+          />
+        {/if}
+        <div class="text">
+          <h2>{p.title}</h2>
+          <p class="kind">
+            {p.type}, {p.status === 'wip' ? 'in progress' : p.date}
           </p>
-          <h2
-            class="font-display text-[2.2rem] leading-none font-extrabold tracking-[-0.035em] text-balance md:text-[3.1rem]"
-          >
-            {p.title}{#if wip}<span class="wip-cursor ml-1"></span>{/if}
-          </h2>
-          <p class="max-w-[58ch] text-[1.15rem] leading-normal text-ink-1">
-            {p.description}
-          </p>
-          {#if projectLinks(p).length}
-            <div class="flex flex-wrap gap-2">
-              {#each projectLinks(p) as link (link.href)}
-                <LinkBlock
-                  href={link.href}
-                  label={link.label}
-                  size="sm"
-                  isExternal
-                />
-              {/each}
-            </div>
-          {/if}
-        </div>
-
-        <!-- the picture hums and shakes on hover, like the old cards -->
-        <div class="visual relative mr-3 mb-3" use:vibrate>
-          <span class="absolute inset-[12px_-12px_-12px_12px] bg-(--c)"></span>
-          <div
-            class="relative grid aspect-[16/10] place-items-center overflow-hidden border border-line bg-surface"
-          >
-            {#if p.img}
-              <img
-                src="/{p.img}"
-                alt={p.title}
-                loading={i < 2 ? 'eager' : 'lazy'}
-                class="size-full object-cover object-top"
-              />
-            {:else if p.metrics?.length}
-              <div class="flex flex-col items-center gap-2 p-6 text-center">
-                <b
-                  class="font-display text-5xl font-extrabold tracking-tight text-(--c)"
-                  >{p.metrics[0].value}</b
-                >
-                <span
-                  class="font-mono text-xs tracking-widest text-ink-3 uppercase"
-                  >{p.metrics[0].label}</span
-                >
-              </div>
-            {:else}
-              <div
-                class="flex items-center gap-2 font-mono text-sm text-primary"
-              >
-                <span
-                  class="wip-dot inline-block size-2 rounded-full bg-primary"
-                ></span>
-                training<span class="wip-cursor"></span>
-              </div>
-            {/if}
+          <p>{p.summary}</p>
+          <div class="actions">
+            <button
+              bind:this={openers[p.slug]}
+              type="button"
+              class="pill more"
+              aria-expanded={isOpen}
+              aria-controls="{p.slug}-more"
+              onclick={() => toggle(p.slug)}
+              ><span class="plus"></span>{isOpen
+                ? 'Read less'
+                : 'Read more'}<span class="sr-only">
+                about {p.shortTitle ?? p.title}</span
+              ></button
+            >
+            <ProjectLinks project={p} />
           </div>
         </div>
       </div>
 
-      {#if p.sections?.length}
-        <div
-          class="grid grid-cols-1 gap-8 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]"
-        >
-          {#each p.sections as block (block.title)}
-            <div>
-              <h3
-                class="mb-2 border-t-2 border-(--c) pt-2.5 font-display text-xl font-bold"
-              >
-                {block.title}
-              </h3>
-              <p class="leading-relaxed text-ink-2">{block.body}</p>
+      <div
+        bind:this={folds[p.slug]}
+        class="fold"
+        class:open={isOpen}
+        id="{p.slug}-more"
+      >
+        <div>
+          <div class="panel">
+            <p class="about">{p.description}</p>
+            {#if p.metrics?.length}
+              <dl class="numbers">
+                {#each p.metrics as m (m.label)}
+                  <div>
+                    <dt>{m.label}</dt>
+                    <dd>{m.value}</dd>
+                  </div>
+                {/each}
+              </dl>
+            {/if}
+            {#if p.sections?.length}
+              <div class="blocks">
+                {#each p.sections as block (block.title)}
+                  <div>
+                    <h3>{block.title}</h3>
+                    <p>{block.body}</p>
+                  </div>
+                {/each}
+              </div>
+            {/if}
+            <div class="built">
+              <h3>Built with</h3>
+              <p>
+                {#each p.stack as tool (tool)}<span>{tool}</span>
+                {/each}
+              </p>
             </div>
-          {/each}
+            <button
+              type="button"
+              class="pill close"
+              onclick={() => {
+                open.delete(p.slug);
+                returnTo(openers[p.slug]);
+              }}
+              >Read less<span class="sr-only">
+                about {p.shortTitle ?? p.title}</span
+              ></button
+            >
+          </div>
         </div>
-      {/if}
-
-      <div class="flex flex-wrap gap-2">
-        {#each p.stack as tech (tech)}
-          <Badge text={tech} />
-        {/each}
       </div>
     </article>
   {/each}
 </div>
 
+<Contact />
+
 <style>
-  .visual img {
-    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  .page {
+    max-width: calc(1240px + var(--edge-l) + var(--edge-r));
+    margin-inline: auto;
+    padding: calc(var(--nav) + 60px) var(--edge-r) 60px var(--edge-l);
   }
 
-  .visual:hover img {
-    transform: scale(1.03);
+  h1 {
+    margin-bottom: 44px;
+    font-size: clamp(3.4rem, 11.5vw, 9.4rem);
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+
+  article {
+    padding-block: 40px;
+    border-top: 1px solid var(--line);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 28px 44px;
+    align-items: center;
+  }
+
+  .top.plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius);
+    background: var(--surface);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .text {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    max-width: 62ch;
+  }
+
+  .text p {
+    text-wrap: pretty;
+  }
+
+  .kind {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+  }
+
+  .plain h2 {
+    font-size: clamp(2.1rem, 5.6vw, 4.4rem);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .actions > .more {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .panel {
+    display: grid;
+    gap: 34px;
+    margin-top: 24px;
+    padding: 34px;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .about {
+    max-width: 58ch;
+    font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 22px 28px;
+  }
+
+  .numbers > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  dd {
+    font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 28px 40px;
+  }
+
+  .blocks p {
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: 1.3rem;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .built p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .built h3 {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .close {
+    justify-self: start;
+  }
+
+  @media (max-width: 700px) {
+    .page {
+      padding-top: calc(var(--nav) + env(safe-area-inset-top, 0px) + 28px);
+    }
+
+    h1 {
+      margin-bottom: 28px;
+    }
+
+    article {
+      padding-block: 26px 30px;
+    }
+
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .panel {
+      margin-top: 16px;
+      padding: 22px 20px;
+      gap: 28px;
+    }
+
+    .numbers {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>

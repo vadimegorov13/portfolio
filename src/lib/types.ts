@@ -1,40 +1,34 @@
-export type Link = {
-  href?: string;
-  icon?: string;
-  name?: string;
-  value?: string;
-  description?: string;
-};
-
-export type ProjectCard = {
-  id: number;
-  slug: string;
-  title: string;
-  description: string;
-  github: string;
-  stack: string[];
-  date?: string;
-  img?: string;
-  link?: string;
+export type Contact = {
+  name: string;
+  value: string;
+  href: string;
+  icon: 'email' | 'github' | 'linkedin';
+  /** how the icon moves on hover */
+  motion: 'wiggle' | 'spin' | 'hop';
 };
 
 export type Project = {
   slug: string;
   title: string;
-  /** used on cards when the full title is too long */
+  /** used where the full title is too long */
   shortTitle?: string;
-  /** one-word tag on cards, e.g. Product, Research */
+  /** a few words under the name on the home page posters */
+  tagline: string;
+  /** one-word tag, e.g. Product, Research */
   type: string;
-  /** longer tag on /projects */
-  category: string;
   date: string;
   year: number;
-  /** one or two sentences for cards */
+  /** one or two sentences, always visible on /projects */
   summary: string;
-  /** full paragraph for /projects */
+  /** full paragraph, shown when a project is expanded */
   description: string;
   stack: string[];
+  /** file name in /static/projects */
   img?: string;
+  /** when it isn't simply a screenshot of the project */
+  imgAlt?: string;
+  /** CSS object-position, when the default crop hides the good part */
+  imgPosition?: string;
   live?: string;
   /** one repo, or several named ones, e.g. [{ name: 'web', href: '…' }] */
   github?: string | { name: string; href: string }[];
@@ -42,10 +36,8 @@ export type Project = {
   /** link to a dataset paper or page */
   dataset?: string;
   status?: 'wip';
-  featured?: boolean;
-  /** home page: gets its own stop in front while scrolling, in this order
-   *  (1, 2, 3); every other featured project ends up in the grid */
-  spotlight?: number;
+  /** gives the project a poster on the home page, in this order */
+  poster?: number;
   /** headline numbers, e.g. { value: '3h → 5min', label: 'per batch' } */
   metrics?: { value: string; label: string }[];
   /** extra write-up blocks on /projects (problem, solution, ...) */
@@ -54,22 +46,29 @@ export type Project = {
 
 export type Job = {
   role: string;
+  /** shorter role for the big headline, when the full one doesn't fit */
+  headline?: string;
   org: string;
-  href?: string;
+  /** the organization in one word, for the date button */
+  short: string;
+  /** team or college, shown under the logo */
+  team?: string;
+  href: string;
+  /** file name in /static/experience */
+  logo: string;
+  /** in /static/experience, as <img>-800.webp and <img>-1200.webp */
+  img: string;
+  imgAlt: string;
+  imgPosition?: string;
+  /** e.g. "Apr 2023 – Dec 2025"; the length is worked out from this */
   dates: string;
+  /** short dates for the button, e.g. "2023 – 2025" */
+  tab: string;
+  /** the one thing to know, a few words */
+  fact: string;
+  /** shown when the job is expanded */
   summary: string;
   points: string[];
 };
 
-export type StackItem = {
-  name: string;
-  /** file name in /static/stack without .svg */
-  icon?: string;
-  /** for dark logos that vanish on the dark background */
-  invert?: boolean;
-};
-
-export type StackGroup = {
-  title: string;
-  items: StackItem[];
-};
+export type StackGroup = { title: string; items: string[] };

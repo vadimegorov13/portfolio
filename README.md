@@ -1,6 +1,6 @@
 # Welcome to My Portfolio Repository
 
-This repository contains the source code for my portfolio, which is built using the [Svelte](https://svelte.dev/) JavaScript framework and the [Tailwind CSS](https://tailwindcss.com/) utility-based CSS library. The project is written in [TypeScript](https://www.typescriptlang.org/).
+This repository contains the source code for my portfolio, which is built using [SvelteKit](https://svelte.dev/) and the [Tailwind CSS](https://tailwindcss.com/) utility-based CSS library. The project is written in [TypeScript](https://www.typescriptlang.org/).
 
 ## Getting Started
 
@@ -35,6 +35,13 @@ This will create a production-ready build of the portfolio in the `public` folde
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+
+## Changing the content
+
+- `src/lib/data/experience.ts`: jobs, with the short fact and the expanded text
+- `src/lib/data/projects.ts`: projects; `poster` puts one on the home page
+- `src/lib/data/stack.ts`, `education.ts`, `contacts.ts`: tools, degrees, contacts
+- `src/app.css`: colors (dark and light), font and shared styles
 
 ## Built With
 

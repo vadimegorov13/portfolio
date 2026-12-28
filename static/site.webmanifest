@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "short_name": "",
+  "name": "Vadim Egorov",
+  "short_name": "Vadim Egorov",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -13,7 +13,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#FFFFFF",
-  "background_color": "#FFFFFF",
-  "display": "standalone"
+  "theme_color": "#1d1f22",
+  "background_color": "#1d1f22",
+  "display": "browser"
 }

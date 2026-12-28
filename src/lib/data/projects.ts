@@ -1,23 +1,26 @@
 import type { Project } from '$lib/types';
 
 // To add a project: append an entry below and drop its screenshot into
-// /static. `featured: true` puts it in the home page projects section, and
-// `spotlight: 1 | 2 | 3` gives it its own stop in front there (the rest go in
-// the grid under them). Every project shows on /projects, newest first by
-// `year`.
+// /static/projects (a .webp about 1400px wide is plenty). `poster: 1…6` puts it
+// on the home page in that order. Every project shows on /projects, newest
+// first by `year`.
 export const projects: Project[] = [
   {
     slug: 'human-activity',
     title: 'Teaching models to understand human activity',
     shortTitle: 'Human activity models',
+    tagline: 'Human activity from biosignals',
     type: 'M.S. Thesis',
-    category: 'M.S. Thesis / Machine Learning',
     date: 'Now',
     year: 2026,
     summary:
       'My M.S. thesis: models that understand everyday human activity from multimodal biosignals. Still training, details soon.',
     description:
-      'My M.S. thesis on teaching models to understand everyday human activity from multimodal biosignals. It is still training, details soon.',
+      'The thesis teaches models to understand everyday human activity from multimodal biosignals: many sensors recording the same moment.',
+    metrics: [
+      { value: '78', label: 'recorded sessions' },
+      { value: '8', label: 'synchronized streams' },
+    ],
     sections: [
       {
         title: 'Dataset',
@@ -27,13 +30,12 @@ export const projects: Project[] = [
     stack: ['Python', 'Multimodal biosignals', 'Representation learning'],
     dataset: 'https://www.nature.com/articles/s41597-026-07077-7',
     status: 'wip',
-    featured: true,
   },
   {
     slug: 'characoach',
     title: 'CharaCoach',
+    tagline: 'Typing trainer',
     type: 'Product',
-    category: 'Product / Web App',
     date: 'Dec. 2026',
     year: 2026,
     summary:
@@ -61,15 +63,15 @@ export const projects: Project[] = [
       { value: '0', label: 'accounts needed' },
     ],
     stack: ['TypeScript', 'SvelteKit', 'three.js', 'Tailwind', 'Vercel'],
-    img: 'characoach.png',
+    img: 'characoach.webp',
+    poster: 1,
     live: 'https://characoach.com',
-    featured: true,
   },
   {
     slug: 'northern-lights',
     title: 'Northern Lights',
+    tagline: 'Aurora forecast',
     type: 'Machine Learning',
-    category: 'Open Source / Machine Learning / UAA ES A603',
     date: 'Dec. 2026',
     year: 2026,
     summary:
@@ -106,7 +108,8 @@ export const projects: Project[] = [
       'TypeScript',
       'Vercel',
     ],
-    img: 'northern-lights.png',
+    img: 'northern-lights.webp',
+    poster: 2,
     live: 'https://northernlights.vadegor.com',
     github: [
       {
@@ -118,14 +121,12 @@ export const projects: Project[] = [
         href: 'https://github.com/vadimegorov13/northernlights-model',
       },
     ],
-    featured: true,
-    spotlight: 2,
   },
   {
     slug: 'ar-sandbox-kit',
     title: 'AR Sandbox Kit',
+    tagline: 'Easy setup for an augmented reality sandbox',
     type: 'Tooling',
-    category: 'Open Source / Linux Tooling / UAA College of Engineering',
     date: 'Nov. 2026',
     year: 2026,
     summary:
@@ -147,17 +148,16 @@ export const projects: Project[] = [
       },
     ],
     stack: ['Python', 'Shell', 'Linux', 'Kinect', 'SARndbox', 'Claude Code'],
-    img: 'ar-sandbox.png',
+    img: 'ar-sandbox.webp',
+    poster: 4,
     github: 'https://github.com/vadimegorov13/ar-sandbox-kit',
-    featured: true,
-    spotlight: 3,
   },
   {
     slug: 'degree-flowchart-planner',
     title: 'Degree Flowchart Planner',
     shortTitle: 'Degree Planner',
+    tagline: 'Plan courses semester by semester',
     type: 'Tool',
-    category: 'Open Source / Advising Tool / UAA Civil Engineering',
     date: 'Nov. 2026',
     year: 2026,
     summary:
@@ -185,16 +185,16 @@ export const projects: Project[] = [
       { value: 'v7.0', label: 'current version' },
     ],
     stack: ['JavaScript', 'HTML/CSS', 'Python', 'Claude Code'],
-    img: 'degree-planner.png',
+    img: 'degree-planner.webp',
+    poster: 5,
     github: 'https://github.com/vadimegorov13/degree-flowchart-planner',
-    featured: true,
   },
   {
     slug: 'certificate-automation',
     title: 'Certificate Automation System',
     shortTitle: 'Certificate Automation',
+    tagline: '3 hours of work in 5 minutes',
     type: 'Automation',
-    category: 'Internal Tool / UAA Dean’s Office',
     date: 'Aug. 2026',
     year: 2026,
     summary:
@@ -222,15 +222,15 @@ export const projects: Project[] = [
       { value: '100+', label: 'certificates per batch' },
     ],
     stack: ['Google Apps Script', 'JavaScript', 'HTML/CSS', 'Google Drive API'],
-    img: 'certificate-generator.png',
-    featured: true,
+    img: 'certificate-automation.webp',
+    poster: 6,
   },
   {
     slug: 'product-telemetry',
     title: 'Product Telemetry System',
     shortTitle: 'Product Telemetry',
+    tagline: 'How people use the product',
     type: 'Analytics',
-    category: 'Internship / Product Analytics / Flyntlok',
     date: 'Summer 2026',
     year: 2026,
     summary:
@@ -258,13 +258,14 @@ export const projects: Project[] = [
       'AI-assisted tooling',
     ],
     img: 'product-telemetry.svg',
-    featured: true,
+    imgAlt:
+      'Drawing of an analytics dashboard with a chart of events and switches for what gets collected',
   },
   {
     slug: 'pomofriends',
     title: 'PomoFriends',
+    tagline: 'Shared focus timer',
     type: 'Product',
-    category: 'Product / Full-stack',
     date: '2022 – now',
     year: 2026,
     summary:
@@ -292,18 +293,17 @@ export const projects: Project[] = [
       { value: 'v3.2', label: 'current version' },
     ],
     stack: ['TypeScript', 'SvelteKit', 'Firebase', 'PostHog'],
-    img: 'pomofriends.png',
+    img: 'pomofriends.webp',
+    poster: 3,
     live: 'https://pomofriends.com',
     // original 2022 Next.js version, not shown on the site right now:
     // github: 'https://github.com/PomoFriends/pomofriends-app',
-    featured: true,
-    spotlight: 1,
   },
   {
     slug: 'sup4bubb4',
     title: 'sup4bubb4',
+    tagline: 'Song requests, synced to video',
     type: 'Platform',
-    category: 'Web Platform / Full-stack',
     date: 'Sep. 2022',
     year: 2022,
     summary:
@@ -333,18 +333,17 @@ export const projects: Project[] = [
       'StreamElements API',
       'YouTube embed',
     ],
-    img: 'sup4bubb4.png',
+    img: 'sup4bubb4.webp',
     live: 'https://sup4bubb4.com',
     github: 'https://github.com/vadimegorov13/sup4bubb4',
-    featured: true,
   },
   {
     slug: 'predicting-student-learning-outcomes-using-eeg-correlation',
     title:
       'Predicting Student Learning Outcomes using EEG Correlation with Teacher/Expert Neural Activity',
     shortTitle: 'EEG Learning Outcomes',
+    tagline: 'Predicting learning from EEG',
     type: 'Research',
-    category: 'Research / Study Design',
     date: 'Dec. 2022',
     year: 2022,
     summary:
@@ -372,15 +371,18 @@ export const projects: Project[] = [
       { value: 'ISC', label: 'core measure' },
     ],
     stack: ['EEG', 'Inter-subject correlation', 'Neuroscience', 'Study design'],
-    img: 'eeg.jpeg',
+    img: 'eeg.webp',
+    imgAlt: 'A student in an EEG cap working on a tablet',
     read: 'https://docs.google.com/document/d/e/2PACX-1vRhIXIMdK_THCrDiCFVUoPwRJJx9idk9eNi3z67r_S1mKSYXECP9I7q8scigBF9Og/pub',
-    featured: true,
   },
 ];
 
-export const featuredProjects = projects.filter((p) => p.featured);
+// home page posters
+export const posterProjects = projects
+  .filter((p) => p.poster)
+  .sort((a, b) => a.poster! - b.poster!);
 
-// order used on /projects and in the sidebar: in-progress first, then newest
+// order used on /projects: in-progress first, then newest
 export const orderedProjects = [...projects].sort(
   (a, b) =>
     Number(b.status === 'wip') - Number(a.status === 'wip') || b.year - a.year
@@ -388,13 +390,13 @@ export const orderedProjects = [...projects].sort(
 
 export const projectLinks = (p: Project) =>
   [
-    p.live && { label: 'Live', href: p.live },
+    p.live && { label: 'Open it', href: p.live },
     ...(typeof p.github === 'string'
       ? [p.github && { label: 'GitHub', href: p.github }]
       : (p.github ?? []).map((r) => ({
-          label: `GitHub · ${r.name}`,
+          label: `GitHub, ${r.name}`,
           href: r.href,
         }))),
-    p.read && { label: 'Read', href: p.read },
+    p.read && { label: 'Read the study', href: p.read },
     p.dataset && { label: 'Dataset', href: p.dataset },
   ].filter((l): l is { label: string; href: string } => Boolean(l));

@@ -1,182 +1,326 @@
 <script lang="ts">
-  import { MetaTags } from 'svelte-meta-tags';
-  import { vibrate } from '$lib/actions/vibrate';
-  import LinkBlock from '$components/common/LinkBlock.svelte';
-  import PageSection from '$components/common/PageSection.svelte';
-  import NowList from '$components/NowList.svelte';
-  import Portrait from '$components/Portrait.svelte';
-  import JobList from '$components/JobList.svelte';
-  import StackGrid from '$components/StackGrid.svelte';
+  import Meta from '$components/Meta.svelte';
+  import { SvelteSet } from 'svelte/reactivity';
+  import Contact from '$components/Contact.svelte';
   import { education } from '$lib/data/education';
-  import { featuredProjects } from '$lib/data/projects';
-  import { ACCENT, projectColor } from '$lib/portrait';
+  import { duration, experience } from '$lib/data/experience';
+  import { reveal } from '$lib/reveal';
 
-  const picks = featuredProjects
-    .filter((p) => p.spotlight)
-    .sort((a, b) => a.spotlight! - b.spotlight!);
+  // the newest job starts open, so it's clear the rest can be opened too
+  const open = new SvelteSet<number>([0]);
+  const folds: HTMLElement[] = $state([]);
+
+  function toggle(i: number, opener: Element) {
+    if (open.delete(i)) return;
+    open.add(i);
+    void reveal(folds[i], opener);
+  }
 </script>
 
-<MetaTags title="About me" description="Vadim Egorov's about me page" />
+<Meta
+  title="About | Vadim Egorov"
+  description="Vadim Egorov is a software engineer and M.S. student in AI at the University of Alaska Anchorage."
+/>
 
-<section id="about" class="scroll-mt-16 border-b border-line lg:scroll-mt-0">
-  <div
-    class="mx-auto flex max-w-[1100px] flex-col gap-20 px-5 py-20 sm:px-8 md:py-24 lg:px-10"
-  >
-    <div
-      class="grid grid-cols-1 items-center gap-14 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-14"
-    >
-      <div class="mx-auto w-full max-w-sm pr-4 md:max-w-none">
-        <Portrait />
-      </div>
-      <div class="flex flex-col gap-5">
-        <p class="font-mono text-[13px] text-primary">/about</p>
-        <h1
-          class="font-display text-[3.2rem] leading-[0.95] font-extrabold tracking-[-0.04em] md:text-[5.2rem]"
-        >
-          Hi, I'm Vadim.
-        </h1>
-        <p class="max-w-[30ch] text-2xl leading-snug text-balance text-ink-1">
-          A software engineer who likes turning messy problems into things that
-          are simple to use.
-        </p>
-        <NowList />
-      </div>
-    </div>
-
-    <div class="grid gap-8 md:grid-cols-2 md:gap-10">
-      <p
-        class="text-[1.12rem] leading-relaxed text-ink-2 first-line:text-ink-1"
-      >
-        I spent my first job building a dealership platform where one wrong
-        assumption could break a whole sales workflow. It taught me to care
-        about structure early, and to keep things boring where they should be
-        boring.
-      </p>
-      <p class="text-[1.12rem] leading-relaxed text-ink-2">
-        These days I'm doing a master's in AI and pointing that same mindset at
-        machine learning, from brain signals to human activity. I also build
-        small products on the side, mostly because I want to use them.
-      </p>
-    </div>
+<div class="intro">
+  <img src="/vadim.webp" alt="Vadim Egorov" width="1000" height="1292" />
+  <div>
+    <h1>Hi, I'm Vadim.</h1>
+    <p>
+      A software engineer who likes turning messy problems into things that are
+      simple to use.
+    </p>
   </div>
+</div>
+
+<section id="experience" class="section">
+  <h2>Experience</h2>
+  <ol class="rows">
+    {#each experience as job, i (job.role + job.dates)}
+      {@const isOpen = open.has(i)}
+      <li>
+        <h3>
+          <button
+            type="button"
+            class="job"
+            aria-expanded={isOpen}
+            aria-controls="about-job-{i}"
+            onclick={(e) => toggle(i, e.currentTarget)}
+          >
+            <span class="role">{job.role}</span>
+            <span class="where">{job.org}</span>
+            <span class="when"
+              >{job.dates}<span class="comma">,&nbsp;</span><br />{duration(
+                job.dates
+              )}</span
+            >
+            <span class="plus"></span>
+          </button>
+        </h3>
+        <div
+          bind:this={folds[i]}
+          class="fold"
+          class:open={isOpen}
+          id="about-job-{i}"
+        >
+          <div>
+            <div class="more-text">
+              <p>{job.summary}</p>
+              <ul>
+                {#each job.points as point (point)}
+                  <li>{point}</li>
+                {/each}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </li>
+    {/each}
+  </ol>
 </section>
 
-<PageSection id="experience" title="Where I've worked">
-  <JobList detailed />
-</PageSection>
-
-<PageSection
-  id="projects"
-  title="Things I've built"
-  sub="Products, research, and tools, from a focus timer for working with friends to an EEG study on how students learn."
->
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    {#each picks as p (p.slug)}
-      <a
-        href="/projects#{p.slug}"
-        class="pick"
-        style="--c: {projectColor(p)}"
-        use:vibrate={{ target: '.pick' }}
-      >
-        <img src="/{p.img}" alt={p.title} loading="lazy" />
-        <span class="kind">{p.type}</span>
-        <span class="title">{p.shortTitle ?? p.title}</span>
-      </a>
-    {/each}
-  </div>
-  <div>
-    <LinkBlock
-      href="/projects"
-      label="See all projects"
-      icon="carbon:arrow-right"
-      size="lg"
-      isPrimaryBorder
-    />
-  </div>
-</PageSection>
-
-<PageSection id="education" title="Education">
-  <div class="grid gap-5 md:grid-cols-2">
-    {#each education as ed, i (ed.degree)}
-      <div
-        class="flex items-center gap-5 border border-line border-t-4 bg-surface p-7"
-        style="border-top-color: {i === 0 ? ACCENT.pink : ACCENT.green}"
-      >
-        <span
-          class="font-display text-[3.2rem] leading-none font-extrabold tracking-[-0.04em]"
-          style="color: {i === 0 ? ACCENT.pink : ACCENT.green}"
-          >{ed.degree}</span
-        >
-        <div class="min-w-0">
-          <h3 class="font-display text-lg leading-snug font-bold">
+<section id="education" class="section">
+  <h2>Education</h2>
+  <div class="degrees">
+    {#each education as ed (ed.degree)}
+      <div class="degree">
+        <b>{ed.degree}</b>
+        <div>
+          <h3>
             {#if ed.href}
-              <a
-                href={ed.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:text-primary">{ed.field} ↗</a
+              <a href={ed.href} target="_blank" rel="noopener noreferrer"
+                >{ed.field}</a
               >
             {:else}
               {ed.field}
             {/if}
           </h3>
-          <p class="mt-1 font-mono text-xs text-ink-3">
-            {ed.school} · {ed.dates}
-          </p>
+          <p>{ed.school}<br />{ed.dates}</p>
         </div>
       </div>
     {/each}
   </div>
-</PageSection>
+</section>
 
-<PageSection
-  id="skills"
-  title="Skills"
-  sub="Languages, frameworks, and tools I use. With sound on, every tile says its own name."
->
-  <StackGrid />
-</PageSection>
+<Contact />
 
 <style>
-  .pick {
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    gap: 28px 5vw;
+    align-items: end;
+    max-width: calc(1240px + var(--edge-l) + var(--edge-r));
+    margin-inline: auto;
+    padding: calc(var(--nav) + 40px) var(--edge-r) 0 var(--edge-l);
+  }
+
+  .intro img {
+    width: 100%;
+    height: min(66svh, 600px);
+    border-radius: var(--radius);
+    object-fit: cover;
+    object-position: 50% 15%;
+  }
+
+  h1 {
+    font-size: clamp(3.4rem, 9.6vw, 8.4rem);
+    letter-spacing: -0.055em;
+    line-height: 0.92;
+  }
+
+  .intro p {
+    max-width: 30ch;
+    margin-top: 24px;
+    font-size: clamp(1.3rem, 2.3vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .rows > li {
+    border-top: 1px solid var(--line);
+  }
+
+  .rows > li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .job {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.2fr) 11.5rem 16px;
+    gap: 4px 28px;
+    align-items: center;
+    width: 100%;
+    padding: 20px 0;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-align: left;
+    transition: opacity 160ms ease;
+  }
+
+  .job:active {
+    opacity: 0.6;
+  }
+
+  .role {
+    font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+  }
+
+  .job .plus {
+    transition: scale 160ms var(--ease-out);
+  }
+
+  .where,
+  .when {
+    color: var(--muted);
+  }
+
+  .comma {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .job:hover .plus {
+      scale: 1.35;
+    }
+  }
+
+  .more-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 18px 56px;
+    padding: 6px 44px 34px 0;
+  }
+
+  .more-text > p {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  .more-text ul {
+    display: grid;
+    gap: 10px;
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+
+  .more-text ul li {
+    text-wrap: pretty;
+  }
+
+  .more-text ul li::marker {
+    color: var(--accent);
+  }
+
+  .degrees {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+  }
+
+  .degree {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    text-decoration: none;
+    gap: 60px;
+    justify-content: space-between;
+    padding: 26px;
+    border-radius: var(--radius);
+    background: var(--surface);
   }
 
-  .pick img {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top;
-    border: 1px solid var(--color-line);
-    border-top: 4px solid var(--c);
-    margin-bottom: 6px;
-    transition:
-      transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 300ms;
+  .degree b {
+    font-size: clamp(3.4rem, 7.4vw, 6.2rem);
+    letter-spacing: -0.055em;
+    line-height: 0.9;
   }
 
-  /* lift on hover (motion pick 8A); the card also hums and shakes */
-  .pick:hover img {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgb(0 0 0 / 0.45);
+  .degree h3 {
+    margin-bottom: 8px;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
   }
 
-  .kind {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--c);
+  .degree p {
+    color: var(--muted);
   }
 
-  .title {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--color-ink-1);
+  .degree a {
+    /* a bigger target without moving the text */
+    display: inline-block;
+    margin: -10px 0;
+    padding: 10px 0;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .degree a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: calc(var(--nav) + env(safe-area-inset-top, 0px) + 12px);
+    }
+
+    .intro img {
+      height: 48svh;
+    }
+
+    .intro p {
+      margin-top: 14px;
+    }
+
+    .job {
+      grid-template-columns: minmax(0, 1fr) 16px;
+      padding: 16px 0;
+    }
+
+    .job > :is(.role, .where, .when) {
+      grid-column: 1;
+    }
+
+    .when br {
+      display: none;
+    }
+
+    .comma {
+      display: inline;
+    }
+
+    .job .plus {
+      grid-area: 1 / 2 / 4 / 3;
+    }
+
+    .more-text {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 2px 0 26px;
+    }
+
+    .degrees {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .degree {
+      gap: 34px;
+      padding: 20px;
+    }
   }
 </style>
